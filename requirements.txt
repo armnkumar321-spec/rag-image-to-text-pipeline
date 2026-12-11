@@ -1,4 +1,8 @@
-pymupdf>=1.24        # render PDF pages to images (no poppler needed)
-pytesseract>=0.3.10  # Python wrapper for the Tesseract OCR engine
-pillow>=10.0         # image loading / preprocessing
-pytest>=8.0          # tests
+pymupdf>=1.24               # render PDF pages to images (no poppler needed)
+pytesseract>=0.3.10         # Python wrapper for the Tesseract OCR engine
+pillow>=10.0                # image loading / preprocessing
+sentence-transformers>=3.0  # SBERT embeddings (all-MiniLM-L6-v2)
+chromadb>=0.5               # vector store
+rank-bm25>=0.2.2            # BM25 keyword search for hybrid retrieval
+google-genai>=1.0           # Gemini answers (optional: set GEMINI_API_KEY)
+pytest>=8.0                 # tests

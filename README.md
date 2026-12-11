@@ -7,11 +7,11 @@ A RAG assistant over documents whose text lives inside images (scanned PDFs / pa
 | 1 | Input data — scanned PDF / page images | ✅ |
 | 2 | Load & Extract — image → text (OCR), page number kept | ✅ |
 | 3 | Clean — whitespace · header & footer · page number · duplicate text · normalization | ✅ |
-| 4 | Semantic chunking | ⏳ |
-| 5 | Embed (SBERT `all-MiniLM-L6-v2`) | ⏳ |
-| 6 | Vector store (ChromaDB) | ⏳ |
-| 7 | Hybrid retrieval (BM25 + dense, RRF, K=3) | ⏳ |
-| 8 | Generate + evaluate | ⏳ |
+| 4 | Semantic chunking (SBERT similarity between sentences, never crosses pages) | ✅ |
+| 5 | Embed (SBERT `all-MiniLM-L6-v2`) | ✅ |
+| 6 | Vector store (ChromaDB, cosine) | ✅ |
+| 7 | Hybrid retrieval (BM25 + dense, RRF, K=3) + answer with page citation / refusal | ✅ |
+| 8 | Evaluation: Naive RAG vs Required (Hit Rate@3, MRR, Correctness, Faithfulness, Refusal Rate) | ✅ |
 
 ## Setup (macOS)
 
@@ -25,7 +25,9 @@ pip install -r requirements.txt
 
 ```bash
 python scripts/make_sample_pdf.py     # optional: creates data/sample_scanned.pdf (image-only)
-python main.py                        # processes everything in ./data
+python main.py                        # full run STEP 0-8 -> terminal_output.txt, results.csv
+python main.py --ask "your question"  # add an instructor question
+export GEMINI_API_KEY=...             # optional: LLM answers (otherwise extractive)
 python main.py data/notes.pdf         # one PDF
 python main.py data/chapter1/         # a folder of page images (page order = file-name order)
 python main.py --mode auto            # use a PDF's own text layer when it has one

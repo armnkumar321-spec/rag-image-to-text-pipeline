@@ -1,0 +1,27 @@
+pipeline,Hit Rate@3,MRR,Answer Correctness,Faithfulness,Refusal Rate
+A. Naive RAG (dense top-3),1.0,1.0,1.0,1.0,1.0
+B. Required (hybrid RRF top-3),1.0,1.0,1.0,1.0,1.0
+
+pipeline,question,should_refuse,retrieved_pages,hit@3,reciprocal_rank,correct,faithfulness,refused,answer
+A. Naive RAG (dense top-3),What is an operating system?,False,1 1 2,True,1.0,True,1.0,False,Introduction to Operating Systems An operating system is software that manages computer hardware and provides common services for programs. (page 1)
+A. Naive RAG (dense top-3),What is the kernel and what does it handle?,False,1 1 3,True,1.0,True,1.0,False,"Without a kernel, programs would need to talk to the hardware directly, which is ""difficult"" and unsafe. The kernel is the core part of the OS. (page 1)"
+A. Naive RAG (dense top-3),What is a process?,False,2 2 1,True,1.0,True,1.0,False,"Process Management A process is a program in execution. Each process has its own address space, a program counter and a set of open files. (page 2)"
+A. Naive RAG (dense top-3),What are the states of a process?,False,2 2 3,True,1.0,True,1.0,False,Process Management A process is a program in execution. Process states: - New - Ready - Running - Waiting - Terminated (page 2)
+A. Naive RAG (dense top-3),What does each process have of its own?,False,2 3 1,True,1.0,True,1.0,False,"Each process has its own address space, a program counter and a set of open files. Round Robin gives each process a fixed time quantum. (page 2, 3)"
+A. Naive RAG (dense top-3),What does the CPU scheduler decide?,False,3 1 2,True,1.0,True,1.0,False,CPU Scheduling The scheduler decides which ready process runs next on the CPU. (page 3)
+A. Naive RAG (dense top-3),Name the common CPU scheduling algorithms.,False,3 1 1,True,1.0,True,1.0,False,"CPU Scheduling The scheduler decides which ready process runs next on the CPU. Common algorithms are FCFS, SJF, Priority and Round Robin. (page 3)"
+A. Naive RAG (dense top-3),How does Round Robin scheduling work?,False,3 2 1,True,1.0,True,1.0,False,"Common algorithms are FCFS, SJF, Priority and Round Robin. Round Robin gives each process a fixed time quantum. (page 3)"
+A. Naive RAG (dense top-3),What is the capital of France?,True,3 2 2,,,,,True,I cannot answer this from the document.
+A. Naive RAG (dense top-3),Who won the 2022 FIFA World Cup?,True,2 1 1,,,,,True,I cannot answer this from the document.
+A. Naive RAG (dense top-3),What is the recipe for chocolate cake?,True,3 1 2,,,,,True,I cannot answer this from the document.
+B. Required (hybrid RRF top-3),What is an operating system?,False,1 1 2,True,1.0,True,1.0,False,Introduction to Operating Systems An operating system is software that manages computer hardware and provides common services for programs. (page 1)
+B. Required (hybrid RRF top-3),What is the kernel and what does it handle?,False,1 1 3,True,1.0,True,1.0,False,"Without a kernel, programs would need to talk to the hardware directly, which is ""difficult"" and unsafe. The kernel is the core part of the OS. (page 1)"
+B. Required (hybrid RRF top-3),What is a process?,False,2 2 3,True,1.0,True,1.0,False,"Process Management A process is a program in execution. Each process has its own address space, a program counter and a set of open files. (page 2)"
+B. Required (hybrid RRF top-3),What are the states of a process?,False,2 2 3,True,1.0,True,1.0,False,Process Management A process is a program in execution. Process states: - New - Ready - Running - Waiting - Terminated (page 2)
+B. Required (hybrid RRF top-3),What does each process have of its own?,False,2 3 2,True,1.0,True,1.0,False,"Each process has its own address space, a program counter and a set of open files. Round Robin gives each process a fixed time quantum. (page 2, 3)"
+B. Required (hybrid RRF top-3),What does the CPU scheduler decide?,False,3 1 2,True,1.0,True,1.0,False,CPU Scheduling The scheduler decides which ready process runs next on the CPU. (page 3)
+B. Required (hybrid RRF top-3),Name the common CPU scheduling algorithms.,False,3 1 1,True,1.0,True,1.0,False,"CPU Scheduling The scheduler decides which ready process runs next on the CPU. Common algorithms are FCFS, SJF, Priority and Round Robin. (page 3)"
+B. Required (hybrid RRF top-3),How does Round Robin scheduling work?,False,3 2 1,True,1.0,True,1.0,False,"Common algorithms are FCFS, SJF, Priority and Round Robin. Round Robin gives each process a fixed time quantum. (page 3)"
+B. Required (hybrid RRF top-3),What is the capital of France?,True,3 2 2,,,,,True,I cannot answer this from the document.
+B. Required (hybrid RRF top-3),Who won the 2022 FIFA World Cup?,True,2 1 1,,,,,True,I cannot answer this from the document.
+B. Required (hybrid RRF top-3),What is the recipe for chocolate cake?,True,3 1 2,,,,,True,I cannot answer this from the document.

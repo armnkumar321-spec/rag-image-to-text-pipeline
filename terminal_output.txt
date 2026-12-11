@@ -1,0 +1,138 @@
+
+========================================================================
+ STEP 0: RUN INFO
+========================================================================
+  Started                      2026-12-11 15:33:30
+  Python / OS                  3.14.5 / Darwin arm64
+  Tesseract                    5.5.5
+  Input                        /Users/amankumar/Desktop/python gen-ai/data
+    - sample_scanned           pdf, 1 file(s)
+  OCR mode / DPI / lang        ocr / 300 / eng
+  Embedding model              sentence-transformers/all-MiniLM-L6-v2
+  Vector store                 ChromaDB (cosine)
+  Retrieval                    Hybrid BM25 + dense, RRF, top K = 3
+  Answer generator             extractive (no LLM key set)
+
+========================================================================
+ STEP 1: LOAD & EXTRACT  (image -> text via OCR, page number kept)
+========================================================================
+  [sample_scanned] page   1     492 chars  conf  95.2
+  [sample_scanned] page   2     316 chars  conf  93.0
+  [sample_scanned] page   3     482 chars  conf  95.1
+  Pages extracted              3
+  Mean OCR confidence          94.4
+  Time                         1.9s
+  Saved                        output/pages_raw.jsonl
+
+========================================================================
+ STEP 2: CLEAN
+========================================================================
+  Whitespace / normalization   applied to all pages
+  Page-number lines removed    3
+  Header/footer lines removed  6
+  OCR noise lines removed      1
+  Duplicate lines removed      0
+  Duplicate paragraphs removed 1
+  Header/footer [sample_scanned] ['operating systems unit # notes aktu b tech cse', 'confidential for classroom use only']
+  Characters                   1290 -> 789 (38.8% removed)
+  Sample (clean, page 1):
+  | 1. Introduction to Operating Systems
+  | 
+  | An operating system is software that manages computer hardware and provides common services for programs. It acts as an intermediary between users and the hardwar...
+
+========================================================================
+ STEP 3: CHUNK  (semantic chunking)
+========================================================================
+  Chunks created               5
+  Chars per chunk min/avg/max  62 / 156 / 240
+  sample_scanned_p1_c1     page 1  1. Introduction to Operating Systems An operating system is software t...
+  sample_scanned_p1_c2     page 1  It handles memory, processes and devices. Without a kernel, programs w...
+  sample_scanned_p2_c1     page 2  2. Process Management A process is a program in execution. Each proces...
+
+========================================================================
+ STEP 4: EMBED  (Sentence Transformers / SBERT)
+========================================================================
+  Model                        sentence-transformers/all-MiniLM-L6-v2
+  Vectors                      5 x 384  (L2-normalised)
+  Time                         0.02s
+
+========================================================================
+ STEP 5: VECTOR STORE  (ChromaDB)
+========================================================================
+  Collection                   rag_chunks
+  Distance                     cosine
+  Documents stored             5
+  Path                         output/chroma
+
+========================================================================
+ STEP 6: RETRIEVE  (Hybrid: BM25 + dense, RRF, top K = 3)
+========================================================================
+  Q: What is a process?
+    1. [page 2] score 0.0328  cos 0.701  (bm25 #1, dense #1)
+       2. Process Management A process is a program in execution. Each process has its own address space, a program c...
+    2. [page 2] score 0.0323  cos 0.468  (bm25 #2, dense #2)
+       Process states: - New - Ready - Running - Waiting - Terminated
+    3. [page 3] score 0.0313  cos 0.325  (bm25 #3, dense #5)
+       3. CPU Scheduling The scheduler decides which ready process runs next on the CPU. Common algorithms are FCFS, ...
+  Q: Which CPU scheduling algorithms are common?
+    1. [page 3] score 0.0328  cos 0.600  (bm25 #1, dense #1)
+       3. CPU Scheduling The scheduler decides which ready process runs next on the CPU. Common algorithms are FCFS, ...
+    2. [page 1] score 0.0320  cos 0.175  (bm25 #2, dense #3)
+       1. Introduction to Operating Systems An operating system is software that manages computer hardware and provid...
+    3. [page 1] score 0.0161  cos 0.231  (bm25 #-, dense #2)
+       It handles memory, processes and devices. Without a kernel, programs would need to talk to the hardware direct...
+  Q: What is the capital of France?
+    1. [page 3] score 0.0164  cos 0.060  (bm25 #-, dense #1)
+       3. CPU Scheduling The scheduler decides which ready process runs next on the CPU. Common algorithms are FCFS, ...
+    2. [page 2] score 0.0161  cos 0.057  (bm25 #-, dense #2)
+       Process states: - New - Ready - Running - Waiting - Terminated
+    3. [page 2] score 0.0159  cos 0.015  (bm25 #-, dense #3)
+       2. Process Management A process is a program in execution. Each process has its own address space, a program c...
+
+========================================================================
+ STEP 7: ANSWERS  (only from retrieved context, page cited, refuse if absent)
+========================================================================
+  Generator                    extractive (no LLM key set)
+
+  Q: What is a process?
+  A: Process Management A process is a program in execution. Each process has its own address space, a program counter and a set of open files. (page 2)
+     cited pages: [2]   refused: False
+
+  Q: Which CPU scheduling algorithms are common?
+  A: CPU Scheduling The scheduler decides which ready process runs next on the CPU. Common algorithms are FCFS, SJF, Priority and Round Robin. (page 3)
+     cited pages: [3]   refused: False
+
+  Q: What is the capital of France?
+  A: I cannot answer this from the document.
+     cited pages: -   refused: True
+
+========================================================================
+ STEP 8: EVALUATION  (golden test set, K = 3): Naive RAG vs Required pipeline
+========================================================================
+  Golden set                   golden_test_set.csv: 11 questions (8 answerable, 3 to refuse)
+
+  Metric                    A. Naive RAG     B. Required
+  ------------------------------------------------------
+  Hit Rate@3                       1.000           1.000
+  MRR                              1.000           1.000
+  Answer Correctness               1.000           1.000
+  Faithfulness                     1.000           1.000
+  Refusal Rate                     1.000           1.000
+
+  Per question (B. Required):
+    - What is an operating system?                         pages [1 1 2]  hit=Y correct=Y
+    - What is the kernel and what does it handle?          pages [1 1 3]  hit=Y correct=Y
+    - What is a process?                                   pages [2 2 3]  hit=Y correct=Y
+    - What are the states of a process?                    pages [2 2 3]  hit=Y correct=Y
+    - What does each process have of its own?              pages [2 3 2]  hit=Y correct=Y
+    - What does the CPU scheduler decide?                  pages [3 1 2]  hit=Y correct=Y
+    - Name the common CPU scheduling algorithms.           pages [3 1 1]  hit=Y correct=Y
+    - How does Round Robin scheduling work?                pages [3 2 1]  hit=Y correct=Y
+    - What is the capital of France?                       pages [3 2 2]  refused OK
+    - Who won the 2022 FIFA World Cup?                     pages [2 1 1]  refused OK
+    - What is the recipe for chocolate cake?               pages [3 1 2]  refused OK
+  Saved                        results.csv
+
+========================================================================
+ RUN COMPLETE  in 33.2s  |  terminal_output.txt, results.csv saved
+========================================================================

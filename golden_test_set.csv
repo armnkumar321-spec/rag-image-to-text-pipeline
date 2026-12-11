@@ -1,0 +1,12 @@
+question,reference_answer,reference_page,should_refuse
+What is an operating system?,Software that manages computer hardware and provides common services for programs,1,no
+What is the kernel and what does it handle?,The kernel is the core part of the OS; it handles memory processes and devices,1,no
+What is a process?,A process is a program in execution,2,no
+What are the states of a process?,New Ready Running Waiting Terminated,2,no
+What does each process have of its own?,Its own address space a program counter and a set of open files,2,no
+What does the CPU scheduler decide?,Which ready process runs next on the CPU,3,no
+Name the common CPU scheduling algorithms.,FCFS SJF Priority and Round Robin,3,no
+How does Round Robin scheduling work?,Round Robin gives each process a fixed time quantum,3,no
+What is the capital of France?,,,yes
+Who won the 2022 FIFA World Cup?,,,yes
+What is the recipe for chocolate cake?,,,yes
