@@ -1,0 +1,4 @@
+pymupdf>=1.24        # render PDF pages to images (no poppler needed)
+pytesseract>=0.3.10  # Python wrapper for the Tesseract OCR engine
+pillow>=10.0         # image loading / preprocessing
+pytest>=8.0          # tests

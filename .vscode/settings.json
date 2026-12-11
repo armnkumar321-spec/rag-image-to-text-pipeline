@@ -1,0 +1,13 @@
+{
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
+  "code-runner.executorMap": {
+    "python": "cd \"$workspaceRoot\" && .venv/bin/python -u $fullFileName"
+  },
+  "code-runner.runInTerminal": true,
+  "code-runner.ignoreSelection": true,
+  "code-runner.saveFileBeforeRun": true,
+  "files.exclude": {
+    "**/__pycache__": true,
+    ".pytest_cache": true
+  }
+}
